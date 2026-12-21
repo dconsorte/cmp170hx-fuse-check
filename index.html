@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMP 170HX Fuse Check - verify VRAM, cores &amp; authenticity before buying or selling</title>
+<meta name="description" content="Free read-only tool to check an NVIDIA CMP 170HX before you buy or sell it: real VRAM ceiling, working vs dead memory, how many compute cores (SMs) are live, and whether the card is genuine. Run it, screenshot the report. Changes nothing on the card.">
+<meta name="keywords" content="CMP 170HX, NVIDIA CMP 170HX test, check CMP 170HX VRAM, CMP 170HX how many GB, CMP 170HX SM count, CMP 170HX CUDA cores, CMP 170HX tensor cores, verify CMP 170HX before buying, CMP 170HX eBay, GA100 fuse check, CMP 170HX genuine, CMP 170HX 64GB, CMP 170HX 10GB 40GB 48GB, A100 mining card verify, CMP 170HX health check">
+<link rel="canonical" href="https://dconsorte.github.io/cmp170hx-fuse-check/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CMP 170HX Fuse Check - verify a card before you buy or sell">
+<meta property="og:description" content="Read-only tool: real VRAM ceiling, dead vs working memory, live/healthy/dead compute cores, and genuine-silicon check for the NVIDIA CMP 170HX. Screenshot the report for eBay.">
+<meta property="og:url" content="https://dconsorte.github.io/cmp170hx-fuse-check/">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="index,follow">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+         line-height: 1.6; max-width: 820px; margin: 0 auto; padding: 1.5rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; }
+  h2 { margin-top: 2rem; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre { background: #1115; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: .85rem; }
+  .cta { display: inline-block; margin: .5rem .5rem .5rem 0; padding: .6rem 1rem;
+         border: 1px solid currentColor; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  .box { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  .warn { font-size: .9rem; opacity: .85; }
+  footer { margin-top: 3rem; font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+
+<h1>CMP 170HX Fuse Check</h1>
+<p><strong>A free, read-only tool to check exactly what an NVIDIA CMP 170HX really
+is &mdash; before you buy or sell one.</strong> It reads how much memory and how
+many compute cores the card physically has, whether any are dead, and whether the
+silicon is genuine GA100 &mdash; then prints a plain-language report you can
+screenshot. It changes <strong>nothing</strong> on the card.</p>
+
+<p>
+<a class="cta" href="https://github.com/dconsorte/cmp170hx-fuse-check">View on GitHub</a>
+<a class="cta" href="https://github.com/dconsorte/cmp170hx-fuse-check/blob/main/docs/INTERPRETING.md">How to read the results</a>
+</p>
+
+<div class="box">
+<p><strong>Buyers:</strong> ask the seller to run this on the PC the card is in and
+send you the screenshot before you pay. It shows the real VRAM ceiling, dead vs
+working memory, and how many compute cores are live.</p>
+<p><strong>Sellers:</strong> prove your card is genuine and working. Run it, paste
+the report into your listing or a message. It reads only &mdash; it can't harm the card.</p>
+</div>
+
+<h2>What the report looks like</h2>
+<p><img src="docs/img/report-screenshot.png" alt="CMP 170HX Fuse Check report from a real card: genuine GA100, 8 of 12 memory partitions working (~64 GB), 74 of 124 SMs enabled" style="max-width:100%;height:auto;border-radius:6px"></p>
+<pre>
+ CMP 170HX card report  (read-only, nothing was changed)
+ tool: github.com/dconsorte/cmp170hx-fuse-check
+ Genuine GA100 silicon ... YES
+ MEMORY  (8 GB per partition, 8 GB SKU)
+   working partitions ... 8 of 12 slots
+   defective (dead) ..... 4   (cannot be recovered, ever)
+   usable VRAM .......... ~64 GB
+ COMPUTE (SMs = compute cores)
+   enabled now .......... 74 SMs
+   physically good ...... 124 SMs
+   dormant but healthy .. 50 SMs
+ VERDICT
+   Confirmed CMP 170HX. ~64 GB usable (8 of 12 working, 4 dead).
+   74 SMs working, 124 healthy, 50 dormant.
+</pre>
+
+<h2>Install and run (one command)</h2>
+<p>On the Linux machine with the card in it:</p>
+<pre>git clone https://github.com/dconsorte/cmp170hx-fuse-check &amp;&amp; cd cmp170hx-fuse-check &amp;&amp; sudo ./run-fuse-read.sh</pre>
+<p>You type <code>I ACCEPT</code> once, and it prints the report. It's a C + shell
+tool (no <code>pip</code>/PyPI needed). Full requirements and options are in the
+<a href="https://github.com/dconsorte/cmp170hx-fuse-check">README</a>.</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>How do I check a CMP 170HX before buying it on eBay?</h3>
+<p>Ask the seller to run <code>sudo ./run-fuse-read.sh</code> and send the
+screenshot. It reports the real VRAM ceiling, dead memory, and working compute
+cores &mdash; what actually sets the card's value.</p>
+
+<h3>How many GB of VRAM does my CMP 170HX really have?</h3>
+<p>The card is software-capped (often shown as 8 GB). The real ceiling depends on
+how many memory partitions are physically good (commonly up to ~64 GB). Partitions
+marked defective are dead and cannot be recovered by any mod.</p>
+
+<h3>Is my CMP 170HX genuine and fully working?</h3>
+<p>The report confirms the silicon is real GA100 and shows working vs dead memory
+and compute cores.</p>
+
+<h3>What are SMs, and how many CUDA cores and Tensor cores is that?</h3>
+<p>An SM (Streaming Multiprocessor) is the GA100's basic compute block. On this
+die each SM holds <strong>64 FP32 CUDA cores</strong> and <strong>4 third-generation
+Tensor cores</strong>. So the report's SM counts translate directly: 124 physically
+good SMs is about <strong>7,936 CUDA cores</strong> and <strong>496 Tensor cores</strong>,
+while 74 enabled SMs is about <strong>4,736 CUDA cores</strong> and
+<strong>296 Tensor cores</strong>. More working SMs means more CUDA and Tensor
+throughput for AI training, inference, and compute.</p>
+
+<h3>Does it work if my card still shows 8 GB, or is already unlocked?</h3>
+<p>Yes. It reads the fuses directly, so it reports the same physical memory and
+cores whether the card shows 8 GB, runs a patched driver, or has been unlocked. It
+doesn't need the NVIDIA driver. If the card doesn't answer, the report says
+NO DATA, not fake.</p>
+
+<h3>Does it work on the 10 GB CMP 170HX?</h3>
+<p>Yes. The script detects both CMP 170HX PCI IDs (20c2 and 2082), and the
+partition and core counts come straight from the fuses, so they hold for either
+variant. Community reports suggest 10 GB cards often have extra dormant memory and
+compute: some unlock to around <strong>40 GB with software alone and ~48 GB with a
+hardware glitch</strong>, which points to one or more dormant 8 GB modules, plus a
+batch of dormant SMs (usually a little fewer than on the 8 GB card). The exact
+<strong>GB</strong> figure is verified only on 20c2 cards, so on any other ID the
+report prints a caution line. If you have a 10 GB card, please open an issue with
+your <code>fuse-words.txt</code> so the numbers can be confirmed.</p>
+
+<h3>Does running this damage or change the card?</h3>
+<p>No. It only reads registers and then unloads. It cannot write fuses, cannot
+glitch, and never touches the NVIDIA driver.</p>
+
+<h2>Support this project</h2>
+<p>A clear readout can save a buyer <strong>thousands</strong> on a card that turns
+out to be dead or cut down, and it helps a seller prove a good card is worth
+<strong>fair market value</strong>. If this tool did that for you, a small
+sponsorship or a coffee funds testing on more hardware and keeps new, useful tools
+coming. No pressure &mdash; it stays free and open either way.</p>
+<p>
+<a class="cta" href="https://github.com/sponsors/dconsorte">Sponsor on GitHub</a>
+<a class="cta" href="https://buymeacoffee.com/consorte">Buy Me a Coffee</a>
+</p>
+
+<p class="warn">Use at your own risk. Register meanings come from community
+research, not NVIDIA documentation, and may be wrong. See the repository's
+DISCLAIMER before use.</p>
+
+<footer>
+MIT licensed. Built on community reverse-engineering of the GA100; see the
+repository CREDITS. Not affiliated with NVIDIA or eBay.
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I check a CMP 170HX before buying it on eBay?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ask the seller to run the read-only CMP 170HX Fuse Check tool on the PC the card is in and send you the screenshot. It reports the real VRAM ceiling, how much memory is dead, and how many compute cores are working."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many GB of VRAM does my CMP 170HX really have?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The card ships software-capped (often 8 GB). The real ceiling depends on how many memory partitions are physically good, commonly up to about 64 GB. Partitions marked defective are dead and cannot be recovered."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does running CMP 170HX Fuse Check damage the card?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It only reads registers and then unloads. It cannot write fuses, cannot glitch, and never touches the NVIDIA driver."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this require PyPI or pip install?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is a C kernel module plus a shell script, with an optional standard-library Python report formatter that needs no install. You clone the repository and run it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are SMs, and how many CUDA cores and Tensor cores is that on a CMP 170HX?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An SM (Streaming Multiprocessor) is the GA100's basic compute block, holding 64 FP32 CUDA cores and 4 third-generation Tensor cores. So 124 physically good SMs is about 7,936 CUDA cores and 496 Tensor cores, and 74 enabled SMs is about 4,736 CUDA cores and 296 Tensor cores."
+      }
+    }
+  ]
+}
+</script>
+</body>
+</html>

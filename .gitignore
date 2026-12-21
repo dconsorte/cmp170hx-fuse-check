@@ -1,0 +1,12 @@
+# local readouts (may hint at your setup)
+fuse-words.txt
+# build artifacts
+src/*.ko
+src/*.o
+src/*.mod*
+src/*.cmd
+src/.*.cmd
+src/Module.symvers
+src/modules.order
+__pycache__/
+*.pyc
