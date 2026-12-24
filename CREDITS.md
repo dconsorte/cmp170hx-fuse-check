@@ -20,6 +20,9 @@ If you are listed here and want your entry changed or removed, open an issue.
   memory and PCIe caps (up to 64 GB, no hardware work). This is the thing to try
   *first*; a glitch is only needed beyond what it can do.
   <https://github.com/amoghmunikote/cmpunlocker>
+- **cmpunlocker-gen2** — a fork of cmpunlocker, by the author of this repo, for cards
+  that stay at PCIe Gen1 after the unlock.
+  <https://github.com/dconsorte/cmpunlocker-gen2>
 
 ## Voltage glitch, fuse burning, and 8 GB → more VFI tooling
 

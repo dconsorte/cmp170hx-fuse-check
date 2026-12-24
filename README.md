@@ -17,6 +17,12 @@ anywhere else? Run this, get a plain-language report, screenshot it. It changes
 > **Sellers:** prove your card is genuine and working. Run it, paste the report
 > screenshot into your listing or a message. It reads only — it can't harm the card.
 
+**Website:** [dconsorte.github.io/cmp170hx-fuse-check](https://dconsorte.github.io/cmp170hx-fuse-check/)
+
+> **Card unlocked but stuck at PCIe Gen1?** Try the
+> [CMP 170HX Gen2 fix](https://github.com/dconsorte/cmpunlocker-gen2), a driver patch that moved two
+> test cards from Gen1 x4 to Gen2 x4.
+
 > ⚠️ **Read [`DISCLAIMER.md`](DISCLAIMER.md) first.** Using this repo means you
 > accept it. The tool is read-only, but you run it at your own risk, and the
 > register meanings come from community research, not from NVIDIA.
