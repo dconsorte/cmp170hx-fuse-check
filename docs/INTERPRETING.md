@@ -63,6 +63,7 @@ For each GPC `g` in 0..7:
 - `tpc_gpcN_disable.fused` (`0x820760` + 4·N) — disabled TPCs in that GPC (bitmask, bit = TPC)
 - `defective.tpc_gpcN_defective` — defective TPCs in that GPC
 - `gpc_disable.fused` (`0x820350`) and `defective.gpc_defective` (`0x8205c4`) — whole GPCs off/bad
+- `pes_disable.fused` (`0x820690`) and `defective.pes_defective` (`0x820698`) — PES units off/bad, 3 bits per GPC (GPC `g` owns bits `3g` to `3g+2`)
 
 Then:
 
@@ -74,6 +75,11 @@ SMs           = TPCs * 2
 
 A whole GPC disabled in `gpc_disable` but not in `gpc_defective` is good — all 8
 of its TPCs (minus any individually-defective ones) are recoverable.
+
+PES does not change the SM count, but it matters for a burn. A GPC that is off
+normally has its three PES bits off too, and a core burn has to clear those as well.
+Leaving them out can stop the card from starting. See the
+[burn order](GLITCH-PLAN.md#burn-order-applies-to-every-burn).
 
 ## Worked example — a 64 GB-capped card
 
@@ -116,6 +122,9 @@ tpc_gpc4_disable    00000000   # all on                 defective 00000000
 tpc_gpc5_disable    000000ff   # GPC5 off (all 8)       tpc_gpc5_defective 00000008 -> TPC3 bad
 tpc_gpc6_disable    00000001   # TPC0 off               defective 00000000
 tpc_gpc7_disable    00000001   # TPC0 off               defective 00000000
+
+pes_disable.fused   0003803f   # bits 0-5, 15-17 -> PES of GPCs 0,1,5 OFF
+pes_defective       00000000   # none defective
 ```
 
 Active TPCs today (GPCs 2,3,4,6,7 only, since 0/1/5 are off):
@@ -140,7 +149,8 @@ good TPCs = 64 - 2 = 62  -> 124 SMs physically good
 **Verdict for this card:** 74 SMs enabled, **124 SMs good** (+50 recoverable by a
 glitch), but **VRAM fixed at 64 GB**. That makes it a candidate for a
 **compute-only** unlock — see [`GLITCH-PLAN.md`](GLITCH-PLAN.md), which keeps the
-memory fuses untouched and only re-enables the good GPCs/TPCs.
+memory fuses untouched and only re-enables the good GPCs, TPCs and PES units, with
+the GPC record burned last.
 
 ## Cross-checks and gotchas
 

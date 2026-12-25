@@ -7,6 +7,11 @@
 > community-derived and may be wrong. Read [`DISCLAIMER.md`](../DISCLAIMER.md).
 > You assume all risk.
 
+> **Correction, December 25, 2026.** Earlier versions of this page left out
+> `PES_DISABLE` and the order in which to burn the records. A core burn done that
+> way can leave a card that does not start. If you made a plan from an older
+> version, do not burn it. Make a new one from [Step 4](#step-4--what-to-burn-apply-step-0-here).
+
 This is a **decision spec**, not a tutorial. It assumes you have already run the
 read-only tool (`sudo ./run-fuse-read.sh`) and interpreted it with
 [`INTERPRETING.md`](INTERPRETING.md). It tells you, given your readout, which
@@ -88,6 +93,10 @@ Fuse offsets (BAR0, from the GA100 fuse map in [`CREDITS.md`](../CREDITS.md)):
 | FBP disable / status / defective | `0x820364` / `0x820d38` / `0x8205cc` |
 | GPC disable / status / defective | `0x820350` / `0x820c1c` / `0x8205c4` |
 | TPC disable (GPC0..7) | `0x820760` … `0x82077c` (step 4) |
+| PES disable / defective | `0x820690` / `0x820698` (3 bits per GPC) |
+| FBIO disable / defective | `0x82036c` / `0x8205d4` |
+| FBPA disable / defective | `0x820368` / `0x8205d0` |
+| ROP_L2 disable / defective | `0x8202c4` / `0x8205e8` |
 | CSTATUS_RAMAMOUNT | `0x9a020c` |
 | FBPA_CFG1 | `0x9a0204` |
 
@@ -95,19 +104,62 @@ Fuse offsets (BAR0, from the GA100 fuse map in [`CREDITS.md`](../CREDITS.md)):
 `*_DEFECTIVE`** — never clear a defective unit's disable bit, or the GSP boot
 fails and the card bricks for that block.
 
+### Burn order (applies to every burn)
+
+1. **Cores:** all TPC and PES records first. The GPC record (chain 1, block 8)
+   goes **last**.
+2. **Memory, only if Step 0 allows it:** FBIO, FBPA and ROP_L2 first. The FBP
+   record (chain 1, block 19) goes **last**.
+3. Read back each record before you burn the next one.
+4. Burn every record of a stage in **one session**. Do not power-cycle in between.
+   Check every field against your plan before you restart.
+5. Never burn a dummy, test or "probe" word. Use your first real record as the test.
+
+A record holds 16 bits and can cover more than one field. Block 8 also holds three
+`FBPA_DISABLE` bits, for example. Keep every bit you do not mean to change.
+
+**Check the order your tool uses.** `cmp170hx-ffcalc` sorts its plan by block
+number, which puts the GPC record *before* the TPC and PES records.
+
+#### What is documented and what is inferred
+
+Documented, meaning someone reported it from a real card:
+
+- One lab burned TPC and PES first and the GPC record last, then the memory records
+  with FBP last. It gives the reason too: a burn that stops early then never leaves
+  a GPC on without working TPCs. ([lab notes](https://github.com/darkmaniac7/cmp170hx-8gb-vfi-tools/blob/main/docs/FUSES.md))
+- An A30, which uses the same GA100 chip, got only part of its core burn. PES and
+  several TPC fields were not at their targets, and the driver failed to start. It
+  worked after the missing records were burned. The tool used there warns that a
+  core unlock without the matching PES and ROP_L2 records fails to boot, and says
+  not to power-cycle between records. ([failure reports](https://cmp.wiki/wiki/Voltage-glitch_unlock:_brick_and_failure_reports))
+- A CMP 170HX was burned from PES `0xe3f000` to `0x38000`, its defective mask.
+  ([ffcalc burn log](https://github.com/sayhellotojungle/cmp170hx-ffcalc/blob/master/docs/BURNING_en.md))
+- Three cards that also got a "probe" word failed to start the driver afterward.
+  ([failure reports](https://cmp.wiki/wiki/Voltage-glitch_unlock:_brick_and_failure_reports))
+
+Inferred, meaning it follows from readings or from the design:
+
+- That missing PES records *alone* stop a card from starting. The A30 was missing
+  TPC records too, so that case does not prove it.
+- That a GPC switched on with its three PES bits still off has no working PES. In
+  the example card below, the PES bits that are off are exactly those of the three
+  GPCs that are off.
+- That a burn stopped partway in this order leaves a card that still starts. We
+  found no report of a card that was stopped halfway.
+
 ### Compute-only unlock (recommended for a VRAM-capped card)
 
-Leave **all memory fuses untouched** — do not write FBP, FBPA, or FBIO disable.
+Leave **all memory fuses untouched** — do not write FBP, FBPA, FBIO or ROP_L2 disable.
 This keeps VRAM exactly where the software patch already has it (e.g. 64 GB) and
 avoids the one burn that most reliably bricks the card.
 
-Burn only compute, re-enabling good GPCs/TPCs while keeping each block's
-defective bits set. **Worked targets for the example 64 GB card** (74 → 124 SMs;
-only TPC3 in GPC0 and TPC3 in GPC5 are defective):
+Burn only compute, re-enabling good GPCs/TPCs **and their PES units** while keeping
+each block's defective bits set. **Worked targets for the example 64 GB card** (74 → 124 SMs;
+only TPC3 in GPC0 and TPC3 in GPC5 are defective), in burn order:
 
 | Fuse | Burn to | Why |
 |---|---|---|
-| `GPC_DISABLE` | `0x00` | enable GPCs 0,1,5 (none defective) |
 | `TPC_GPC0_DISABLE` | `0x08` | keep only defective TPC3 off |
 | `TPC_GPC1_DISABLE` | `0x00` | no defects |
 | `TPC_GPC2_DISABLE` | `0x00` | re-enable floorswept TPC0 |
@@ -116,16 +168,22 @@ only TPC3 in GPC0 and TPC3 in GPC5 are defective):
 | `TPC_GPC5_DISABLE` | `0x08` | keep only defective TPC3 off |
 | `TPC_GPC6_DISABLE` | `0x00` | re-enable floorswept TPC0 |
 | `TPC_GPC7_DISABLE` | `0x00` | re-enable floorswept TPC0 |
-| FBP / FBPA / FBIO | **do not write** | keep VRAM as-is |
+| `PES_DISABLE` | `0x000000` | was `0x3803f` (the PES units of GPCs 0,1,5); none defective |
+| `GPC_DISABLE`, **last** | `0x00` | enable GPCs 0,1,5 (none defective) |
+| FBP / FBPA / FBIO / ROP_L2 | **do not write** | keep VRAM as-is |
 
 Derive your own targets the same way from **your** readout: target = defective
-mask for that block (so defective units stay off, every good unit comes on).
+mask for that block (so defective units stay off, every good unit comes on). Your
+PES value will differ from this example. If a whole GPC is defective, keep its
+three PES bits off as well.
 
 ### Memory unlock
 
-Only if `fbp_disable` has bits **not** present in `fbp_defective`. Burn
-`FBP_DISABLE` to the defective mask, and keep `FBPA`/`FBIO` and
-`CSTATUS_RAMAMOUNT`/`FBPA_CFG1` consistent with the new FBP count. This is the
+Only if `fbp_disable` has bits **not** present in `fbp_defective`. Burn `FBIO`,
+`FBPA` and `ROP_L2` to their defective masks first, then `FBP_DISABLE` **last**. All
+four must agree: FBP `n` owns bits `2n` and `2n+1` of the other three
+([lab notes](https://github.com/darkmaniac7/cmp170hx-8gb-vfi-tools/blob/main/docs/FUSES.md)).
+Keep `CSTATUS_RAMAMOUNT`/`FBPA_CFG1` consistent with the new FBP count. This is the
 highest-brick-risk burn — a wrong FBP and the card will not POST. Most CMP 170HX
 cards are **defective-capped**, so this usually yields nothing; check Step 0.
 
@@ -144,8 +202,11 @@ cards are **defective-capped**, so this usually yields nothing; check Step 0.
 
 ## Step 6 — verify, non-destructively
 
+Before you restart, read back every record and compare it with your plan, PES
+included. If one is missing, burn it before you power-cycle.
+
 After the burn and a cold restart, re-run the **read-only** tool and confirm the
-new `*_disable.status` words match what you burned and still cover the defective
+new `*_disable.status` words, and `pes_disable.fused`, match what you burned and still cover the defective
 bits. Then check `nvidia-smi` for the new SM/VRAM figures and run a VRAM/compute
 stress pass before trusting the card.
 
