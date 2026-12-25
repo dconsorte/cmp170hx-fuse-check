@@ -53,11 +53,20 @@ controller and the CMP (via the jig):
 | GND | GND | common ground, required |
 | I2C_SDA | GP0 (i2c0 SDA) | to the VRM PMBus (MP2888B) |
 | I2C_SCL | GP1 (i2c0 SCL) | to the VRM PMBus |
-| PEX_RST_BUF* | GP22 | **direct, no series resistor** — glitch is timed off this edge |
+| PEX_RST_BUF* | GP22 | **direct, no series resistor**; pull low or release only, **never drive high** |
 | NVVDD sense (optional) | GP42 (ADC2) | telemetry only, to watch the droop |
 
-**Do not** add a series resistor on the PEX_RST line; the timing depends on the
-clean edge.
+> **Never drive PEX_RST high.** It is a 1.8 V net. A controller pin set high puts
+> 3.3 V on it, which can damage the buffer or the GPU. Only pull it low, then let go
+> of it (high-impedance). The `pico-ga100vfi` firmware does this. Check it in any
+> other firmware you use, and do not test this pin by setting it high.
+
+**Do not** add a series resistor on the PEX_RST line. A chip on the card (U809)
+drives that line both high and low, so with a resistor in the way the controller
+cannot pull it low enough to count as a reset. Both points come from the
+[firmware's README](https://github.com/dalzyu/pico-ga100vfi#readme) and its
+[build notes](https://github.com/dalzyu/pico-ga100vfi/blob/main/docs/BUILD.md),
+which say the resistor problem was measured.
 
 ## Step 3 — firmware
 
@@ -68,7 +77,7 @@ Build the controller firmware (from the VFI toolchain in
 -DPICO_BOARD=pico2_w
 ```
 
-The firmware: watches the `PEX_RST` release edge, then over PMBus commands the
+The firmware: pulls `PEX_RST` low and releases it, then over PMBus commands the
 MP2888B VRM to brown NVVDD **below the sense-amp threshold** across the
 fuse-sense window, producing the Goldilocks state:
 
@@ -76,8 +85,26 @@ fuse-sense window, producing the Goldilocks state:
 DSOV = 0,  CRC = 0x55,  PLMs = 0xFFFFFFFF,  SBFE = 0
 ```
 
-When those read back, the fuse **write window is open**. If they don't, retry
-(timing/voltage sweep) — do not burn blind.
+### Turn Secure Boot off first
+
+Turn Secure Boot off in the BIOS before you glitch. The glitch tools read and write
+the card's registers directly through its PCI memory. On many Linux distributions,
+Secure Boot switches on kernel lockdown, and lockdown
+[blocks direct PCI BAR access](https://man7.org/linux/man-pages/man7/kernel_lockdown.7.html).
+Without that access the tools cannot tell whether the glitch worked, and cannot burn.
+This command should show `[none]`, or report that the file does not exist:
+
+```bash
+cat /sys/kernel/security/lockdown
+```
+
+Turn Secure Boot back on when you are done. The read-only checker in this repo does
+not need it off if you have a signing key.
+
+### Check the write window
+
+When those Goldilocks values read back, the fuse **write window is open**. If they
+don't, retry (timing/voltage sweep) — do not burn blind.
 
 ## Step 4 — what to burn (apply Step 0 here)
 
