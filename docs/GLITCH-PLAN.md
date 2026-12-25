@@ -133,7 +133,9 @@ Documented, meaning someone reported it from a real card:
   worked after the missing records were burned. The tool used there warns that a
   core unlock without the matching PES and ROP_L2 records fails to boot, and says
   not to power-cycle between records. ([failure reports](https://cmp.wiki/wiki/Voltage-glitch_unlock:_brick_and_failure_reports))
-- A CMP 170HX was burned from PES `0xe3f000` to `0x38000`, its defective mask.
+- A CMP 170HX was burned with PES records in the same plan as its TPC and GPC
+  records, and still read healthy after a cold boot. GPC 5 stayed off (`GPC_DISABLE`
+  `0x20`) and so did its three PES bits (`PES_DISABLE` `0x38000`).
   ([ffcalc burn log](https://github.com/sayhellotojungle/cmp170hx-ffcalc/blob/master/docs/BURNING_en.md))
 - Three cards that also got a "probe" word failed to start the driver afterward.
   ([failure reports](https://cmp.wiki/wiki/Voltage-glitch_unlock:_brick_and_failure_reports))
