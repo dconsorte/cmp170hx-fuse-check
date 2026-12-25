@@ -7,11 +7,6 @@
 > community-derived and may be wrong. Read [`DISCLAIMER.md`](../DISCLAIMER.md).
 > You assume all risk.
 
-> **Correction, December 25, 2026.** Earlier versions of this page left out
-> `PES_DISABLE` and the order in which to burn the records. A core burn done that
-> way can leave a card that does not start. If you made a plan from an older
-> version, do not burn it. Make a new one from [Step 4](#step-4--what-to-burn-apply-step-0-here).
-
 This is a **decision spec**, not a tutorial. It assumes you have already run the
 read-only tool (`sudo ./run-fuse-read.sh`) and interpreted it with
 [`INTERPRETING.md`](INTERPRETING.md). It tells you, given your readout, which
